@@ -1,6 +1,4 @@
-
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from datetime import datetime, timezone,timedelta
 
 
 SENDER_TIMEZONES = {
@@ -87,7 +85,7 @@ def convert_hl7_to_utc(value, sender_timezone):
             )
 
             parsed_datetime = parsed_datetime.replace(
-                tzinfo=ZoneInfo(sender_timezone)
+                tzinfo=timezone(timedelta(hours=5, minutes=30))
             )
 
         except ValueError:
@@ -220,7 +218,7 @@ def parse_hl7(raw_message):
 
 
 if __name__ == "__main__":
-    with open("samples/adt_a01.hl7", encoding="utf-8") as file:
+    with open("hl7_to_fhir/samples/adt_a01.hl7", encoding="utf-8") as file:
         message = file.read()
 
     result = parse_hl7(message)
