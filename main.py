@@ -1,13 +1,35 @@
 
 from pathlib import Path
 
-from cli.menu import display_main_menu
+from cli.menu import (
+    display_main_menu,
+    display_fhir_menu,
+    display_patient_menu,
+    display_encounter_menu
+)
+
 from hl7_to_fhir.parser import parse_hl7
+
 from hl7_to_fhir.transform import (
     transform_to_fhir,
     save_fhir_resources
 )
 
+from fhir.resources.patient import (
+    read_patients,
+    search_patient,
+    search_patient_name
+)
+
+from fhir.resources.encounter import (
+    read_encounters,
+    search_encounter
+)
+
+
+# ==========================================
+# PROCESS HL7 MESSAGE
+# ==========================================
 
 def process_hl7_file(file_path):
 
@@ -31,6 +53,11 @@ def process_hl7_file(file_path):
         print("\nTransforming into FHIR resources...")
         fhir_resources = transform_to_fhir(parsed_message)
 
+        # Display generated resources
+        import json
+        print("\nGenerated FHIR Resources:")
+        print(json.dumps(fhir_resources, indent=4))
+
         # Save FHIR resources
         save_fhir_resources(fhir_resources)
 
@@ -45,6 +72,113 @@ def process_hl7_file(file_path):
 
         return None
 
+
+# ==========================================
+# PATIENT OPERATIONS
+# ==========================================
+
+def patient_operations():
+
+    while True:
+
+        display_patient_menu()
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+
+            read_patients()
+
+        elif choice == "2":
+
+            patient_id = input(
+                "\nEnter Patient ID: "
+            ).strip()
+
+            search_patient(patient_id)
+
+        elif choice == "3":
+
+            name = input(
+                "\nEnter Patient Name: "
+            ).strip()
+
+            search_patient_name(name)
+
+        elif choice == "4":
+
+            break
+
+        else:
+
+            print("\nInvalid choice. Please try again.")
+
+
+# ==========================================
+# ENCOUNTER OPERATIONS
+# ==========================================
+
+def encounter_operations():
+
+    while True:
+
+        display_encounter_menu()
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+
+            read_encounters()
+
+        elif choice == "2":
+
+            encounter_id = input(
+                "\nEnter Encounter ID: "
+            ).strip()
+
+            search_encounter(encounter_id)
+
+        elif choice == "3":
+
+            break
+
+        else:
+
+            print("\nInvalid choice. Please try again.")
+
+
+# ==========================================
+# FHIR RESOURCE OPERATIONS
+# ==========================================
+
+def fhir_resource_operations():
+
+    while True:
+
+        display_fhir_menu()
+
+        choice = input("\nEnter your choice: ").strip()
+
+        if choice == "1":
+
+            patient_operations()
+
+        elif choice == "2":
+
+            encounter_operations()
+
+        elif choice == "3":
+
+            break
+
+        else:
+
+            print("\nInvalid choice. Please try again.")
+
+
+# ==========================================
+# MAIN APPLICATION
+# ==========================================
 
 def main():
 
@@ -68,8 +202,7 @@ def main():
         # Option 2: FHIR Resource Operations
         elif choice == "2":
 
-            print("\n--- FHIR Resource Operations ---")
-            print("Functionality will be implemented next.")
+            fhir_resource_operations()
 
         # Option 3: Message Monitoring
         elif choice == "3":
