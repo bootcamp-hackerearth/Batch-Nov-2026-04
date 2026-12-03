@@ -1,4 +1,5 @@
 from datetime import datetime, timezone,timedelta
+from messages.check_duplicates import check_duplicate
 
 
 SENDER_TIMEZONES = {
@@ -171,6 +172,13 @@ def parse_hl7(raw_message):
 
     msh_data = parse_msh(segment_data["MSH"])
 
+    # Duplicate message validation
+    if check_duplicate(
+        msh_data["sending_application"],
+        msh_data["control_id"]
+    ):
+        raise ValueError("Duplicate HL7 message")
+
     if msh_data["message_type"] != "ADT":
         raise ValueError("Unsupported message type")
 
@@ -217,10 +225,10 @@ def parse_hl7(raw_message):
     }
 
 
-if __name__ == "__main__":
-    with open("hl7_to_fhir/samples/adt_a01.hl7", encoding="utf-8") as file:
-        message = file.read()
+# if __name__ == "__main__":
+#     with open("hl7_to_fhir/samples/adt_a01.hl7", encoding="utf-8") as file:
+#         message = file.read()
 
-    result = parse_hl7(message)
-    print(result)
+#     result = parse_hl7(message)
+#     print(result)
     
