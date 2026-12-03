@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 # Get patient.json path
-FILE_PATH = Path(__file__).resolve().parent.parent / "data" / "patient.json"
+FILE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "patient.json"
 
 
 # READ PATIENT DETAILS
