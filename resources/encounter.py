@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 # Get encounter.json path
-FILE_PATH = Path(__file__).resolve().parent.parent / "data" / "encounter.json"
+FILE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "encounter.json"
 
 
 # READ ENCOUNTER DETAILS
