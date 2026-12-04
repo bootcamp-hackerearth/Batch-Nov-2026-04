@@ -1,15 +1,16 @@
-import pytest
+
 import json
+import pytest
 
 from hl7_to_fhir.transform import (
-    transform_patient,
-    transform_encounter,
+    FHIRResource,
+    PatientResource,
+    EncounterResource,
     transform_to_fhir,
     save_fhir_resources
 )
 
 
-# Sample Patient data
 @pytest.fixture
 def patient_data():
     return {
@@ -23,7 +24,6 @@ def patient_data():
     }
 
 
-# Sample Encounter data
 @pytest.fixture
 def encounter_data():
     return {
@@ -39,39 +39,55 @@ def encounter_data():
     }
 
 
-# Test Patient transformation
-def test_transform_patient(patient_data):
+# Test base FHIR resource class
+def test_fhir_resource_to_dict():
+    resource = FHIRResource("TEST001")
 
-    patient = transform_patient(patient_data)
-
-    assert patient["resourceType"] == "Patient"
-    assert patient["id"] == "MRN1001"
-    assert patient["name"][0]["family"] == "AHAMMED"
-    assert patient["name"][0]["given"] == ["RIJAS"]
-    assert patient["birthDate"] == "2000-01-15"
-    assert patient["gender"] == "male"
+    with pytest.raises(NotImplementedError):
+        resource.to_dict()
 
 
-# Test Encounter transformation
-def test_transform_encounter(encounter_data):
+# Test Patient resource creation
+def test_patient_resource(patient_data):
 
-    encounter = transform_encounter(
+    patient = PatientResource(patient_data)
+
+    assert patient.resource_id == "MRN1001"
+
+    patient_dict = patient.to_dict()
+
+    assert patient_dict["resourceType"] == "Patient"
+    assert patient_dict["id"] == "MRN1001"
+    assert patient_dict["name"][0]["family"] == "AHAMMED"
+    assert patient_dict["name"][0]["given"] == ["RIJAS"]
+    assert patient_dict["birthDate"] == "2000-01-15"
+    assert patient_dict["gender"] == "male"
+
+
+# Test Encounter resource creation
+def test_encounter_resource(encounter_data):
+
+    encounter = EncounterResource(
         encounter_data,
         "MRN1001"
     )
 
-    assert encounter["resourceType"] == "Encounter"
-    assert encounter["id"] == "enc-MRN1001"
-    assert encounter["status"] == "in-progress"
-    assert encounter["class"]["code"] == "IMP"
-    assert encounter["subject"]["reference"] == "Patient/MRN1001"
+    assert encounter.resource_id == "enc-MRN1001"
 
-    assert encounter["location"][0]["location"]["display"] == (
+    encounter_dict = encounter.to_dict()
+
+    assert encounter_dict["resourceType"] == "Encounter"
+    assert encounter_dict["id"] == "enc-MRN1001"
+    assert encounter_dict["status"] == "in-progress"
+    assert encounter_dict["class"]["code"] == "IMP"
+    assert encounter_dict["subject"]["reference"] == "Patient/MRN1001"
+
+    assert encounter_dict["location"][0]["location"]["display"] == (
         "WARD1 ROOM2 BED3"
     )
 
-    assert encounter["period"]["start"] == "2026-11-28T05:00:00"
-    assert encounter["period"]["end"] == "2026-11-28T06:00:00"
+    assert encounter_dict["period"]["start"] == "2026-11-28T05:00:00"
+    assert encounter_dict["period"]["end"] == "2026-11-28T06:00:00"
 
 
 # Test complete FHIR transformation
@@ -106,7 +122,6 @@ def test_save_fhir_resources(
 
     fhir_resources = transform_to_fhir(parsed_message)
 
-    # Simulate the transform.py location in a temporary project
     fake_file = tmp_path / "hl7_to_fhir" / "transform.py"
     fake_file.parent.mkdir(parents=True)
 
