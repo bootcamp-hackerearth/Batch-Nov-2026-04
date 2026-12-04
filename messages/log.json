@@ -1,26 +1,3 @@
 [
-  {
-    "sending_app": "HOSPITAL",
-    "control_id": "MSG0001",
-    "status": "received",
-    "processed_at": "2026-12-03T08:08:57.822708+00:00"
-  },
-  {
-    "sending_app": "HOSPITAL",
-    "control_id": "MSG0001",
-    "status": "duplicate",
-    "processed_at": "2026-12-03T08:41:34.301724+00:00"
-  },
-  {
-    "sending_app": "HOSPITAL",
-    "control_id": "MSG0001",
-    "status": "duplicate",
-    "processed_at": "2026-12-03T08:42:21.521472+00:00"
-  },
-  {
-    "sending_app": "HOSPITAL",
-    "control_id": "MSG0001",
-    "status": "duplicate",
-    "processed_at": "2026-12-03T09:02:05.607735+00:00"
-  }
+  
 ]

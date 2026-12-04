@@ -224,11 +224,4 @@ def parse_hl7(raw_message):
         "unknown_segments": unknown_segments
     }
 
-
-# if __name__ == "__main__":
-#     with open("hl7_to_fhir/samples/adt_a01.hl7", encoding="utf-8") as file:
-#         message = file.read()
-
-#     result = parse_hl7(message)
-#     print(result)
     
