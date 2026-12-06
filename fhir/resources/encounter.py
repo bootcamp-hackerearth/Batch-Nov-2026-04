@@ -9,7 +9,7 @@ FILE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "encounter.
 def read_encounters():
 
     try:
-        with open(FILE_PATH, "r", encoding="utf-8") as file:
+        with open(FILE_PATH, "r") as file:
             encounter = json.load(file)
 
         if encounter:
@@ -30,7 +30,7 @@ def read_encounters():
 def search_encounter(encounter_id):
 
     try:
-        with open(FILE_PATH, "r", encoding="utf-8") as file:
+        with open(FILE_PATH, "r") as file:
             encounter = json.load(file)
 
         if encounter.get("id") == encounter_id:
