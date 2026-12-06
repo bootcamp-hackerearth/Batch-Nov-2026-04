@@ -1,3 +1,24 @@
 {
-    
+    "resourceType": "Patient",
+    "id": "MRN1001",
+    "identifier": [
+        {
+            "value": "MRN1001",
+            "system": "urn:id:HOSPITAL",
+            "type": {
+                "text": "MR"
+            }
+        }
+    ],
+    "name": [
+        {
+            "use": "official",
+            "family": "AHAMMED",
+            "given": [
+                "RIJAS"
+            ]
+        }
+    ],
+    "birthDate": "2000-01-15",
+    "gender": "unknown"
 }

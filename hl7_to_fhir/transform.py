@@ -1,16 +1,16 @@
 
 import json
 from pathlib import Path
+from abc import ABC, abstractmethod
 
-class FHIRResource:
+class FHIRResource(ABC):
 
     def __init__(self, resource_id):
         self.resource_id = resource_id
 
+    @abstractmethod
     def to_dict(self):
-        raise NotImplementedError(
-            "Child classes must implement to_dict()"
-        )
+        pass
 
 
 class PatientResource(FHIRResource):
@@ -153,21 +153,19 @@ def save_fhir_resources(fhir_resources):
     """Save Patient and Encounter resources into separate JSON files."""
 
     data_dir = Path(__file__).resolve().parent.parent / "data"
-
     data_dir.mkdir(parents=True, exist_ok=True)
 
     patient_file = data_dir / "patient.json"
     encounter_file = data_dir / "encounter.json"
 
     # Save Patient
-    with open(patient_file, "w", encoding="utf-8") as file:
+    with open(patient_file, "w") as file:
         json.dump(fhir_resources["Patient"], file, indent=4)
 
     # Save Encounter
-    with open(encounter_file, "w", encoding="utf-8") as file:
+    with open(encounter_file, "w") as file:
         json.dump(fhir_resources["Encounter"], file, indent=4)
 
     print("\nFHIR resources saved successfully!")
-    print(f"Patient: {patient_file}")
-    print(f"Encounter: {encounter_file}")
+    
 

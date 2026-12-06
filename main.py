@@ -61,8 +61,6 @@ def process_hl7_file(file_path):
         # Save FHIR resources
         save_fhir_resources(fhir_resources)
 
-        print("\nHL7 message processed successfully!")
-
         return fhir_resources
 
     except Exception as error:
