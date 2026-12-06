@@ -1,4 +1,3 @@
-samples/
 __pycache__/
 messages/log.json
 .pytest_cache/
