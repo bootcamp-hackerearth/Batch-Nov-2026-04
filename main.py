@@ -202,14 +202,8 @@ def main():
 
             fhir_resource_operations()
 
-        # Option 3: Message Monitoring
+        # Option 3: Exit
         elif choice == "3":
-
-            print("\n--- Message Monitoring ---")
-            print("Functionality will be implemented later.")
-
-        # Option 4: Exit
-        elif choice == "4":
 
             print("\nExiting Healthcare Interoperability Gateway...")
             break

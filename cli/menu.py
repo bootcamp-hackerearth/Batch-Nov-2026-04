@@ -7,8 +7,7 @@ def display_main_menu():
     print("\nMAIN MENU")
     print("1. Process HL7 Message")
     print("2. FHIR Resource Operations")
-    print("3. Message Monitoring")
-    print("4. Exit")
+    print("3. Exit")
 
 
 def display_fhir_menu():
