@@ -1,0 +1,4 @@
+{'message': {'sending_application': 'HOSPITAL', 'message_type': 'ADT', 'trigger_event': 'A01', 'control_id': 'MSG0001'}, 
+'patient': {'patient_id': 'MRN1001', 'identifier_system': 'HOSPITAL', 'identifier_type': 'MR', 'family_name': 'AHAMMED', 'given_name': 'RIJAS', 'birth_date': '2000-01-15'}, 
+'encounter': {'patient_class': 'IMP', 'location': {'ward': 'WARD1', 'room': 'ROOM2', 'bed': 'BED3'}, 'start': '2026-11-28T05:00:00', 'end': '2026-11-28T06:00:00', 'status': 'in-progress'}, 
+'unknown_segments': ['NK1|1|AHAMMED^MOHAMMED|FTH']}

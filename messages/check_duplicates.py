@@ -9,7 +9,7 @@ def _load_log(log_path):
     if not os.path.exists(log_path):
         return []
 
-    with open(log_path, "r", encoding="utf-8") as file:
+    with open(log_path, "r") as file:
         text = file.read().strip()
 
     return json.loads(text) if text else []
@@ -32,7 +32,7 @@ def check_duplicate(sending_app, control_id, log_path=LOG_PATH):
         "processed_at": datetime.now(timezone.utc).isoformat()
     })
 
-    with open(log_path, "w", encoding="utf-8") as file:
+    with open(log_path, "w") as file:
         json.dump(log, file, indent=2)
 
     return duplicate
