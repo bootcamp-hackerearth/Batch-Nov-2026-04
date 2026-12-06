@@ -9,7 +9,7 @@ FILE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "patient.js
 def read_patients():
 
     try:
-        with open(FILE_PATH, "r", encoding="utf-8") as file:
+        with open(FILE_PATH, "r") as file:
             patient = json.load(file)
 
         if patient:
@@ -30,7 +30,7 @@ def read_patients():
 def search_patient(patient_id):
 
     try:
-        with open(FILE_PATH, "r", encoding="utf-8") as file:
+        with open(FILE_PATH, "r") as file:
             patient = json.load(file)
 
         if patient.get("id") == patient_id:
@@ -50,7 +50,7 @@ def search_patient(patient_id):
 def search_patient_name(name):
 
     try:
-        with open(FILE_PATH, "r", encoding="utf-8") as file:
+        with open(FILE_PATH, "r") as file:
             patient = json.load(file)
 
         names = patient.get("name", [])
