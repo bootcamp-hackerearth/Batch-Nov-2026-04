@@ -1,0 +1,4 @@
+__pycache__/
+messages/log.json
+.pytest_cache/
+.env
