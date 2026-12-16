@@ -1,6 +1,3 @@
-import json
-from pathlib import Path
-
 class FHIRResource:
 
     def __init__(self, resource_id):
@@ -146,27 +143,4 @@ def transform_to_fhir(parsed_message):
         "Patient": patient.to_dict(),
         "Encounter": encounter.to_dict()
     }
-
-
-def save_fhir_resources(fhir_resources):
-    """Save Patient and Encounter resources into separate JSON files."""
-
-    data_dir = Path(__file__).resolve().parent.parent / "data"
-
-    data_dir.mkdir(parents=True, exist_ok=True)
-
-    patient_file = data_dir / "patient.json"
-    encounter_file = data_dir / "encounter.json"
-
-    # Save Patient
-    with open(patient_file, "w", encoding="utf-8") as file:
-        json.dump(fhir_resources["Patient"], file, indent=4)
-
-    # Save Encounter
-    with open(encounter_file, "w", encoding="utf-8") as file:
-        json.dump(fhir_resources["Encounter"], file, indent=4)
-
-    print("\nFHIR resources saved successfully!")
-    print(f"Patient: {patient_file}")
-    print(f"Encounter: {encounter_file}")
 
