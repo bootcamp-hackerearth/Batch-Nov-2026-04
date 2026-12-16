@@ -1,3 +1,7 @@
 __pycache__/
-.vscode
+*.py[cod]
 .env
+.venv/
+venv/
+.vscode/
+.pytest_cache/
