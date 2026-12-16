@@ -9,6 +9,7 @@ from sqlalchemy import (
     JSON,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.mysql import CHAR
 from sqlalchemy.orm import declarative_base
@@ -43,6 +44,9 @@ class Encounter(Base):
 
 class HL7Message(Base):
     __tablename__ = "hl7_message"
+    __table_args__ = (
+        UniqueConstraint("sending_app", "control_id", name="uq_hl7_sender_control"),
+    )
 
     message_id = Column(CHAR(36), primary_key=True)
     sending_app = Column(String(100))

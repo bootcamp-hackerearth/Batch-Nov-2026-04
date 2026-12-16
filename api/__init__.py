@@ -1,24 +1,17 @@
 from flask import Flask
 
+from config import Config
 from api.routes.patient import patient_bp
 from api.routes.encounter import encounter_bp
+from api.routes.hl7 import hl7_bp
 
-
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
+    app.config.from_object(Config)
+    if test_config:
+        app.config.update(test_config)
 
-    app.register_blueprint(
-        patient_bp,
-        url_prefix="/fhir/R4/Patient"
-    )
-
-    app.register_blueprint(
-        encounter_bp,
-        url_prefix="/fhir/R4/Encounter"
-    )
-
-    @app.route("/")
-    def home():
-        return "Healthcare Interoperability API is running."
-
+    app.register_blueprint(patient_bp, url_prefix="/fhir/R4/Patient")
+    app.register_blueprint(encounter_bp, url_prefix="/fhir/R4/Encounter")
+    app.register_blueprint(hl7_bp, url_prefix="/hl7/v2")
     return app
