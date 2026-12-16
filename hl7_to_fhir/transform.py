@@ -13,7 +13,8 @@ class PatientResource(FHIRResource):
 
     def __init__(self, patient_data):
 
-        super().__init__(patient_data["patient_id"])
+        # Generate a separate FHIR Patient resource ID
+        super().__init__(f"patient-{patient_data['patient_id']}")
 
         self.patient_data = patient_data
 
@@ -28,6 +29,7 @@ class PatientResource(FHIRResource):
             "U": "unknown"
         }
 
+        # Hospital MRN is stored as the Patient identifier
         identifier = {
             "value": patient_data["patient_id"]
         }
@@ -64,10 +66,12 @@ class PatientResource(FHIRResource):
 
         return patient
 
+
 class EncounterResource(FHIRResource):
 
     def __init__(self, encounter_data, patient_id):
 
+        # Generate Encounter ID using the FHIR Patient ID
         super().__init__(f"enc-{patient_id}")
 
         self.encounter_data = encounter_data
@@ -143,4 +147,3 @@ def transform_to_fhir(parsed_message):
         "Patient": patient.to_dict(),
         "Encounter": encounter.to_dict()
     }
-

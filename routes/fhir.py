@@ -21,13 +21,8 @@ def get_patient(patient_id):
 
 
 # Search Patient by identifier
-@fhir_bp.route("/fhir/R4/Patient", methods=["GET"])
-def search_patient():
-
-    mrn = request.args.get("identifier")
-
-    if not mrn:
-        return {"error": "Identifier parameter is required"}, 400
+@fhir_bp.route("/fhir/R4/Patient/identifier/<mrn>", methods=["GET"])
+def search_patient(mrn):
 
     patient = FHIRPatient.query.filter_by(identifier=mrn).first()
 
@@ -38,10 +33,9 @@ def search_patient():
 
 
 # Search Encounters
-@fhir_bp.route("/fhir/R4/Encounter", methods=["GET"])
-def search_encounters():
+@fhir_bp.route("/fhir/R4/Encounter/patient/<patient_id>", methods=["GET"])
+def search_encounters(patient_id):
 
-    patient_id = request.args.get("patient")
     date_filter = request.args.get("date")
 
     if not patient_id:

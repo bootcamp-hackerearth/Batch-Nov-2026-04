@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db
@@ -56,7 +56,6 @@ def receive_adt_message():
 
     except Exception:
         db.session.rollback()
-        current_app.logger.exception("HL7 processing failed")
 
         return jsonify({
             "status": "error",
