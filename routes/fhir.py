@@ -3,6 +3,7 @@ from datetime import datetime
 from flask import Blueprint, request
 
 from models import FHIRPatient, FHIREncounter
+from routes.auth import require_scope
 
 
 fhir_bp = Blueprint("fhir", __name__)
@@ -10,6 +11,7 @@ fhir_bp = Blueprint("fhir", __name__)
 
 # GET Patient by ID
 @fhir_bp.route("/fhir/R4/Patient/<patient_id>", methods=["GET"])
+@require_scope("patient/Patient.read")
 def get_patient(patient_id):
 
     patient = FHIRPatient.query.get(patient_id)
@@ -22,6 +24,7 @@ def get_patient(patient_id):
 
 # Search Patient by identifier
 @fhir_bp.route("/fhir/R4/Patient/identifier/<mrn>", methods=["GET"])
+@require_scope("patient/Patient.read")
 def search_patient(mrn):
 
     patient = FHIRPatient.query.filter_by(identifier=mrn).first()
@@ -34,6 +37,7 @@ def search_patient(mrn):
 
 # Search Encounters
 @fhir_bp.route("/fhir/R4/Encounter/patient/<patient_id>", methods=["GET"])
+@require_scope("patient/Encounter.read")
 def search_encounters(patient_id):
 
     date_filter = request.args.get("date")

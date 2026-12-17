@@ -8,125 +8,150 @@ class DuplicateMessageError(Exception):
     pass
 
 
+def extract_message_header(raw_message):
+
+    raw_message = raw_message.replace("\r\n", "\r")
+    raw_message = raw_message.replace("\n", "\r")
+
+    segments = [
+        segment.strip("\x0b\x1c")
+        for segment in raw_message.split("\r")
+        if segment.strip("\x0b\x1c").strip()
+    ]
+
+    if not segments:
+        return {}
+
+    fields = segments[0].split("|")
+
+    if fields[0] != "MSH":
+        return {}
+
+    return {
+        "sending_application": fields[2] if len(fields) > 2 else "",
+        "message_control_id": fields[9] if len(fields) > 9 else "",
+        "message_type": fields[8] if len(fields) > 8 else ""
+    }
+
+
 def process_adt_message(raw_message):
 
-    #Parse the incoming HL7 message
-    parsed_data = parser.parse_hl7(raw_message)
+    # Extract message header
+    header = extract_message_header(raw_message)
 
-    message_data = parsed_data["message"]
-    patient_data = parsed_data["patient"]
+    sending_app = header.get("sending_application") or None
+    control_id = header.get("message_control_id") or None
 
-    sending_app = message_data["sending_application"]
-    control_id = message_data["control_id"]
+    # Check for duplicate message
+    if sending_app and control_id:
+        existing_message = HL7Message.query.filter_by(
+            sending_application=sending_app,
+            message_control_id=control_id
+        ).first()
 
-    #Check for duplicate messages
-    existing_message = HL7Message.query.filter_by(
-        sending_application=sending_app,
-        message_control_id=control_id
-    ).first()
+        if existing_message:
+            raise DuplicateMessageError("HL7 message already received")
 
-    if existing_message:
-        raise DuplicateMessageError("HL7 message already received")
-
-    #Transform HL7 data into FHIR resources
-    fhir_resources = transform.transform_to_fhir(parsed_data)
-
-    patient = fhir_resources["Patient"]
-    encounter = fhir_resources["Encounter"]
-
-    #Create HL7 message record
+    # Save original message
     hl7_record = HL7Message(
         sending_application=sending_app,
         message_control_id=control_id,
-        message_type=(
-            message_data["message_type"]
-            + "^"
-            + message_data["trigger_event"]
-        ),
+        message_type=header.get("message_type") or None,
         raw_message=raw_message,
         status="RECEIVED"
     )
 
     db.session.add(hl7_record)
-    db.session.flush()
+    db.session.commit()
 
-    #Save or update Patient
-    patient_record = db.session.get(FHIRPatient, patient["id"])
+    message_id = hl7_record.id
 
-    birth_date = datetime.strptime(
-        patient_data["birth_date"], "%Y-%m-%d"
-    ).date()
+    try:
 
-    if patient_record is None:
-        patient_record = FHIRPatient(
-            id=patient["id"],
-            identifier=patient_data["patient_id"],
-            family=patient_data["family_name"],
-            given=patient_data["given_name"],
-            birth_date=birth_date,
-            resource=patient
-        )
+        # Parse HL7 message
+        parsed_data = parser.parse_hl7(raw_message)
+        patient_data = parsed_data["patient"]
 
-        db.session.add(patient_record)
+        # Convert HL7 data into FHIR resources
+        fhir_resources = transform.transform_to_fhir(parsed_data)
 
-    else:
+        patient = fhir_resources["Patient"]
+        encounter = fhir_resources["Encounter"]
+
+        # Save or update Patient
+        patient_record = db.session.get(FHIRPatient, patient["id"])
+
+        if patient_record is None:
+            patient_record = FHIRPatient(id=patient["id"])
+            db.session.add(patient_record)
+
         patient_record.identifier = patient_data["patient_id"]
         patient_record.family = patient_data["family_name"]
         patient_record.given = patient_data["given_name"]
-        patient_record.birth_date = birth_date
+        patient_record.birth_date = datetime.strptime(
+            patient_data["birth_date"], "%Y-%m-%d"
+        ).date()
         patient_record.resource = patient
 
-    #Save or update Encounter
-    encounter_record = db.session.get(
-        FHIREncounter, encounter["id"]
-    )
-
-    period = encounter.get("period", {})
-    start = period.get("start")
-    end = period.get("end")
-
-    location_text = " ".join(
-        item["location"]["display"]
-        for item in encounter.get("location", [])
-    )
-
-    if encounter_record is None:
-
-        encounter_record = FHIREncounter(
-            id=encounter["id"],
-            patient_id=patient["id"],
-            status=encounter["status"],
-            class_=encounter["class"]["code"],
-            period_start=datetime.fromisoformat(start) if start else None,
-            period_end=datetime.fromisoformat(end) if end else None,
-            location=location_text,
-            resource=encounter
+        # Save or update Encounter
+        encounter_record = db.session.get(
+            FHIREncounter, encounter["id"]
         )
 
-        db.session.add(encounter_record)
+        if encounter_record is None:
+            encounter_record = FHIREncounter(
+                id=encounter["id"],
+                patient_id=patient["id"]
+            )
+            db.session.add(encounter_record)
 
-    else:
         encounter_record.status = encounter["status"]
         encounter_record.class_ = encounter["class"]["code"]
+        encounter_record.patient_id = patient["id"]
 
-        if start:
-            encounter_record.period_start = datetime.fromisoformat(start)
+        period = encounter.get("period", {})
 
-        if end:
-            encounter_record.period_end = datetime.fromisoformat(end)
+        if period.get("start"):
+            encounter_record.period_start = datetime.fromisoformat(
+                period["start"]
+            )
+
+        if period.get("end"):
+            encounter_record.period_end = datetime.fromisoformat(
+                period["end"]
+            )
+
+        location_text = " ".join(
+            item["location"]["display"]
+            for item in encounter.get("location", [])
+        )
 
         if location_text:
             encounter_record.location = location_text
 
         encounter_record.resource = encounter
 
-    #Mark message as transformed
-    hl7_record.status = "TRANSFORMED"
+        # Update message status
+        hl7_record.status = "TRANSFORMED"
+        hl7_record.error_message = None
 
-    #Save all changes
-    db.session.commit()
+        db.session.commit()
 
-    return {
-        "control_id": control_id,
-        "fhir_resources": fhir_resources
-    }
+        return {
+            "control_id": control_id,
+            "fhir_resources": fhir_resources
+        }
+
+    except Exception as error:
+
+        db.session.rollback()
+
+        # Retrieve the saved HL7 message
+        failed_record = db.session.get(HL7Message, message_id)
+
+        if failed_record:
+            failed_record.status = "FAILED"
+            failed_record.error_message = str(error)
+            db.session.commit()
+
+        raise
