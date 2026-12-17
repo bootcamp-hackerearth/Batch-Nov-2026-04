@@ -16,4 +16,6 @@ class Config:
         "HOSPITAL": os.getenv("HOSPITAL_TIMEZONE", "+05:30"),
     }
 
-    DATABASE_URL = None
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    TOKEN_TTL_SECONDS = 900
+    

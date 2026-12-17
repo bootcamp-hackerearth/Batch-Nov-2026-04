@@ -1,13 +1,16 @@
+
 from flask import Blueprint, jsonify, request
 
 from database.models import Patient
 from database.orm import SessionLocal
+from services.auth_service import require_scope
 
 
 patient_bp = Blueprint("patient", __name__)
 
 
 @patient_bp.route("/<patient_id>", methods=["GET"])
+@require_scope("patient/Patient.read")
 def get_patient(patient_id):
     session = SessionLocal()
     try:
@@ -22,6 +25,7 @@ def get_patient(patient_id):
 
 
 @patient_bp.route("", methods=["GET"])
+@require_scope("patient/Patient.read")
 def search_patient():
     identifier = request.args.get("identifier")
 

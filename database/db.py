@@ -4,7 +4,6 @@ from config import Config
 
 
 def get_db_connection():
-    """Create a direct MySQL connection when one is needed."""
     return mysql.connector.connect(
         host=Config.DB_HOST,
         user=Config.DB_USER,

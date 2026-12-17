@@ -1,15 +1,18 @@
+
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 
 from database.orm import SessionLocal
 from database.models import Encounter
+from services.auth_service import require_scope
 
 
 encounter_bp = Blueprint("encounter", __name__)
 
 
 @encounter_bp.route("/<encounter_id>", methods=["GET"])
+@require_scope("patient/Encounter.read")
 def get_encounter(encounter_id):
     session = SessionLocal()
     try:
@@ -24,6 +27,7 @@ def get_encounter(encounter_id):
 
 
 @encounter_bp.route("", methods=["GET"])
+@require_scope("patient/Encounter.read")
 def search_encounters():
     patient_id = request.args.get("patient")
     date_filter = request.args.get("date")
