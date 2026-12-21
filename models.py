@@ -1,26 +1,19 @@
 from extensions import db
 
-
 class HL7Message(db.Model):
     __tablename__ = "hl7_message"
 
     id = db.Column(db.Integer, primary_key=True)
-
-    sending_application = db.Column(db.String(100), nullable=True)
-    message_control_id = db.Column(db.String(100), nullable=True)
+    sending_app = db.Column(db.String(100), nullable=True)
+    control_id = db.Column(db.String(100), nullable=True)
     message_type = db.Column(db.String(50), nullable=True)
-
-    raw_message = db.Column(db.Text, nullable=False)
-
+    raw = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(30), default="RECEIVED")
-
-    error_message = db.Column(db.Text, nullable=True)
-
+    error = db.Column(db.Text, nullable=True)
     received_at = db.Column(
         db.DateTime,
         server_default=db.func.current_timestamp()
     )
-
 
 
 class FHIRPatient(db.Model):

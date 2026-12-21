@@ -28,8 +28,8 @@ def extract_message_header(raw_message):
         return {}
 
     return {
-        "sending_application": fields[2] if len(fields) > 2 else "",
-        "message_control_id": fields[9] if len(fields) > 9 else "",
+        "sending_app": fields[2] if len(fields) > 2 else "",
+        "control_id": fields[9] if len(fields) > 9 else "",
         "message_type": fields[8] if len(fields) > 8 else ""
     }
 
@@ -39,25 +39,28 @@ def process_adt_message(raw_message):
     # Extract message header
     header = extract_message_header(raw_message)
 
-    sending_app = header.get("sending_application") or None
-    control_id = header.get("message_control_id") or None
+    sending_app = header.get("sending_app") or None
+    control_id = header.get("control_id") or None
 
-    # Check for duplicate message
-    if sending_app and control_id:
-        existing_message = HL7Message.query.filter_by(
-            sending_application=sending_app,
-            message_control_id=control_id
-        ).first()
+    if not sending_app or not control_id:
+        raise ValueError(
+            "MSH-3 sending application and MSH-10 control ID are required"
+        )
+    
+    existing_message = HL7Message.query.filter_by(
+            sending_app=sending_app,
+            control_id=control_id
+    ).first()
 
-        if existing_message:
-            raise DuplicateMessageError("HL7 message already received")
+    if existing_message:
+        raise DuplicateMessageError("HL7 message already received")
 
     # Save original message
     hl7_record = HL7Message(
-        sending_application=sending_app,
-        message_control_id=control_id,
+        sending_app=sending_app,
+        control_id=control_id,
         message_type=header.get("message_type") or None,
-        raw_message=raw_message,
+        raw=raw_message,
         status="RECEIVED"
     )
 
@@ -133,7 +136,7 @@ def process_adt_message(raw_message):
 
         # Update message status
         hl7_record.status = "TRANSFORMED"
-        hl7_record.error_message = None
+        hl7_record.error = None
 
         db.session.commit()
 
@@ -151,7 +154,7 @@ def process_adt_message(raw_message):
 
         if failed_record:
             failed_record.status = "FAILED"
-            failed_record.error_message = str(error)
+            failed_record.error = str(error)
             db.session.commit()
 
         raise

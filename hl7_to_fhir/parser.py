@@ -101,7 +101,7 @@ def parse_msh(msh_segment):
     message_type = get_msh_field(msh_segment, 9)
 
     return {
-        "sending_application": get_msh_field(msh_segment, 3),
+        "sending_app": get_msh_field(msh_segment, 3),
         "message_type": get_component(message_type, 1),
         "trigger_event": get_component(message_type, 2),
         "control_id": get_msh_field(msh_segment, 10)
@@ -197,7 +197,7 @@ def parse_hl7(raw_message):
         if not patient_data[field]:
             raise ValueError(error_message)
 
-    sender_application = msh_data["sending_application"]
+    sender_application = msh_data["sending_app"]
     sender_timezone = SENDER_TIMEZONES.get(sender_application)
 
     if sender_timezone is None:
