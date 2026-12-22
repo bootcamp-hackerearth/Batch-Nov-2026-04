@@ -23,9 +23,6 @@ def create_token():
     client_id = request.form.get("client_id")
     client_secret = request.form.get("client_secret")
 
-    if request.authorization and request.authorization.type == "basic":
-        client_id = request.authorization.username
-        client_secret = request.authorization.password
 
     if not client_id or not client_secret:
         return jsonify({
