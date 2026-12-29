@@ -1,9 +1,5 @@
 .env
-.venv/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.coverage
-.DS_Store
-.vscode

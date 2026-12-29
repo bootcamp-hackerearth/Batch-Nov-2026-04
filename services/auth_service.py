@@ -6,8 +6,8 @@ from flask import current_app, jsonify, request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash
 
-from database.models import AccessLog, OAuthClient
-from database.orm import SessionLocal
+from extensions import db
+from models import AccessLog, OAuthClient
 
 
 def verify_client_credentials(client_id, client_secret):
