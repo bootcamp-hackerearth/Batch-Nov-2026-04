@@ -50,8 +50,8 @@ def receive_adt_message():
         db.session.rollback()
 
         return jsonify({
-            "status": "duplicate",
-            "message": "Message or resource already exists"
+            "status": "error",
+            "message": "Database integrity constraint violation"
         }), 409
 
     except Exception:
